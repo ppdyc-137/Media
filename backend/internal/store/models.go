@@ -66,22 +66,22 @@ func (a Account) View() AccountView {
 // SyncPath 保存一条 115 目录到本地 STRM 目录的同步规则。
 type SyncPath struct {
 	ID              uint   `gorm:"primaryKey" json:"id"`
-	Name            string `gorm:"size:128;not null" json:"name"`
-	AccountID       uint   `gorm:"index;not null" json:"account_id"`
-	RemoteCID       string `gorm:"size:64;not null" json:"remote_cid"`
-	RemotePath      string `gorm:"type:text;not null" json:"remote_path"`
-	LocalDir        string `gorm:"type:text;not null" json:"local_dir"`
-	EmbyLibraryID   string `gorm:"size:64" json:"emby_library_id"`
-	EmbyLibraryName string `gorm:"size:128" json:"emby_library_name"`
+	Name            string `gorm:"column:name;size:128;not null" json:"name"`
+	AccountID       uint   `gorm:"column:account_id;index;not null" json:"account_id"`
+	RemoteCID       string `gorm:"column:remote_cid;size:64;not null" json:"remote_cid"`
+	RemotePath      string `gorm:"column:remote_path;type:text;not null" json:"remote_path"`
+	LocalDir        string `gorm:"column:local_dir;type:text;not null" json:"local_dir"`
+	EmbyLibraryID   string `gorm:"column:emby_library_id;size:64" json:"emby_library_id"`
+	EmbyLibraryName string `gorm:"column:emby_library_name;size:128" json:"emby_library_name"`
 	VideoExtsJSON   string `gorm:"column:video_exts;type:text" json:"-"`
 	ExcludeJSON     string `gorm:"column:exclude_patterns;type:text" json:"-"`
-	MinSizeMB       int64  `gorm:"default:10" json:"min_size_mb"`
-	CleanEmptyDirs  bool   `gorm:"default:true" json:"clean_empty_dirs"`
-	CronExpr        string `gorm:"size:64" json:"cron_expr"`
-	CronEnabled     bool   `gorm:"default:false" json:"cron_enabled"`
-	LastSyncAt      int64  `json:"last_sync_at"`
-	CreatedAt       int64  `gorm:"autoCreateTime" json:"created_at"`
-	UpdatedAt       int64  `gorm:"autoUpdateTime" json:"updated_at"`
+	MinSizeMB       int64  `gorm:"column:min_size_mb;default:10" json:"min_size_mb"`
+	CleanEmptyDirs  bool   `gorm:"column:clean_empty_dirs;default:true" json:"clean_empty_dirs"`
+	CronExpr        string `gorm:"column:cron_expr;size:64" json:"cron_expr"`
+	CronEnabled     bool   `gorm:"column:cron_enabled;default:false" json:"cron_enabled"`
+	LastSyncAt      int64  `gorm:"column:last_sync_at" json:"last_sync_at"`
+	CreatedAt       int64  `gorm:"column:created_at;autoCreateTime" json:"created_at"`
+	UpdatedAt       int64  `gorm:"column:updated_at;autoUpdateTime" json:"updated_at"`
 
 	VideoExts       []string `gorm:"-" json:"video_exts"`
 	ExcludePatterns []string `gorm:"-" json:"exclude_patterns"`

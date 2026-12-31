@@ -39,6 +39,11 @@ func Open(dbPath string) (*Store, error) {
 	sqlDB.SetMaxIdleConns(1)
 	sqlDB.SetConnMaxLifetime(0)
 
+	if err := migrateLegacyColumns(gdb); err != nil {
+		_ = sqlDB.Close()
+		return nil, fmt.Errorf("数据库旧列兼容迁移失败: %w", err)
+	}
+
 	if err := gdb.AutoMigrate(
 		&Account{},
 		&SyncPath{},
@@ -115,6 +120,33 @@ func (s *Store) recoverInterruptedTasks() error {
 			"updated_at": now,
 		}).Error; err != nil {
 		return fmt.Errorf("恢复中断的媒体提取任务失败: %w", err)
+	}
+	return nil
+}
+
+// migrateLegacyColumns 将早期 GORM 默认推导生成的 remote_c_id 列平滑重命名为 remote_cid。
+func migrateLegacyColumns(gdb *gorm.DB) error {
+	if !gdb.Migrator().HasTable("sync_paths") {
+		return nil
+	}
+	type pragmaCol struct {
+		Name string `gorm:"column:name"`
+	}
+	var cols []pragmaCol
+	if err := gdb.Raw("PRAGMA table_info(sync_paths)").Scan(&cols).Error; err != nil {
+		return err
+	}
+	hasOld, hasNew := false, false
+	for _, c := range cols {
+		switch c.Name {
+		case "remote_c_id":
+			hasOld = true
+		case "remote_cid":
+			hasNew = true
+		}
+	}
+	if hasOld && !hasNew {
+		return gdb.Exec("ALTER TABLE sync_paths RENAME COLUMN remote_c_id TO remote_cid").Error
 	}
 	return nil
 }
