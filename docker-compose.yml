@@ -1,0 +1,16 @@
+services:
+  mediasync:
+    build: .
+    image: mediasync:latest
+    container_name: mediasync
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      - MEDIASYNC_ADDR=:12333
+      - MEDIASYNC_DATA_DIR=/app/data
+    ports:
+      - "12333:12333"
+      - "8095:8095"
+    volumes:
+      - ./data:/app/data
+      - ./strm:/strm
